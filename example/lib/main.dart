@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:permission_handler_macos/permission_handler_macos.dart';
 
 void main() {
   runApp(const MyApp());
@@ -87,7 +88,8 @@ class _PermissionHandlerDemoState extends State<PermissionHandlerDemo> {
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
-              openAppSettings();
+              // Open specific settings page for the permission using permission value
+              PermissionHandlerMacOS.openAppSettings(permission: permission);
             },
             child: const Text('Open Settings'),
           ),
@@ -195,12 +197,103 @@ class _PermissionHandlerDemoState extends State<PermissionHandlerDemo> {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          await openAppSettings();
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FloatingActionButton.extended(
+            onPressed: () async {
+              // Show settings menu
+              _showSettingsMenu();
+            },
+            icon: const Icon(Icons.settings),
+            label: const Text('Settings Menu'),
+            heroTag: 'settings_menu',
+          ),
+          const SizedBox(height: 12),
+          FloatingActionButton.extended(
+            onPressed: () async {
+              await PermissionHandlerMacOS.openAppSettings();
+            },
+            icon: const Icon(Icons.notifications),
+            label: const Text('App Settings'),
+            heroTag: 'app_settings',
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showSettingsMenu() {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(16),
+        child: ListView(
+          children: [
+            const Text(
+              'Open System Settings',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+            _buildSettingsButton(
+              'Notifications',
+              Icons.notifications,
+              Permission.notification,
+            ),
+            _buildSettingsButton(
+              'Camera Privacy',
+              Icons.camera_alt,
+              Permission.camera,
+            ),
+            _buildSettingsButton(
+              'Microphone Privacy',
+              Icons.mic,
+              Permission.microphone,
+            ),
+            _buildSettingsButton(
+              'Photos Privacy',
+              Icons.photo_library,
+              Permission.photos,
+            ),
+            _buildSettingsButton(
+              'Contacts Privacy',
+              Icons.contacts,
+              Permission.contacts,
+            ),
+            _buildSettingsButton(
+              'Location Services',
+              Icons.location_on,
+              Permission.location,
+            ),
+            _buildSettingsButton(
+              'Security & Privacy',
+              Icons.security,
+              null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSettingsButton(String label, IconData icon, Permission? permission) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: ElevatedButton.icon(
+        onPressed: () {
+          Navigator.of(context).pop();
+          // If permission is null, open default app settings (notifications)
+          PermissionHandlerMacOS.openAppSettings(permission: permission);
         },
-        icon: const Icon(Icons.settings),
-        label: const Text('Open Settings'),
+        icon: Icon(icon),
+        label: Text(label),
+        style: ElevatedButton.styleFrom(
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        ),
       ),
     );
   }

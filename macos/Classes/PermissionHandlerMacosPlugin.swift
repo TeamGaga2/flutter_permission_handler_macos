@@ -45,6 +45,14 @@ public class PermissionHandlerMacosPlugin: NSObject, FlutterPlugin {
             
         case "openAppSettings":
             openAppSettings(result: result)
+
+        case "openAppSettingsPage":
+            if let args = call.arguments as? [String: Any] {
+                let permission = args["permission"] as? Int
+                openAppSettingsPage(permission: permission, result: result)
+            } else {
+                openAppSettingsPage(permission: nil, result: result)
+            }
             
         default:
             result(FlutterMethodNotImplemented)
@@ -79,11 +87,52 @@ public class PermissionHandlerMacosPlugin: NSObject, FlutterPlugin {
     }
     
     private func openAppSettings(result: @escaping FlutterResult) {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.notifications") {
+        result(false)
+    }
+
+    private func openAppSettingsPage(permission: Int?, result: @escaping FlutterResult) {
+        let urlString: String
+
+        if let permission = permission {
+            urlString = getSettingsUrlForPermission(permission: permission)
+        } else {
+            urlString = "x-apple.systempreferences:com.apple.preference"
+        }
+
+        if let url = URL(string: urlString) {
             NSWorkspace.shared.open(url)
             result(true)
         } else {
             result(false)
+        }
+    }
+    
+    private func getSettingsUrlForPermission(permission: Int) -> String {
+        switch permission {
+        case 0, 36, 37: // calendar, calendarWriteOnly, calendarFullAccess
+            return "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars"
+        case 1: // camera
+            return "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera"
+        case 2: // contacts
+            return "x-apple.systempreferences:com.apple.preference.security?Privacy_Contacts"
+        case 3, 4, 5: // location, locationAlways, locationWhenInUse
+            return "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices"
+        case 7: // microphone
+            return "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"
+        case 9, 10: // photos, photosAddOnly
+            return "x-apple.systempreferences:com.apple.preference.security?Privacy_Photos"
+        case 11: // reminders
+            return "x-apple.systempreferences:com.apple.preference.security?Privacy_Reminders"
+        case 17: // notification
+            if let bundleIdentifier = Bundle.main.bundleIdentifier {
+                return "x-apple.systempreferences:com.apple.preference.notifications?\(bundleIdentifier)"
+            } else {
+                return "x-apple.systempreferences:com.apple.preference.notifications"
+            }
+        case 38: // assistant (Siri)
+            return "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+        default:
+            return "x-apple.systempreferences:com.apple.preference.security"
         }
     }
     

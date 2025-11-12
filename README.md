@@ -58,6 +58,7 @@ Add the following keys depending on which permissions you need:
 
 ```dart
 import 'package:permission_handler/permission_handler.dart';
+import 'package:permission_handler_macos/permission_handler_macos.dart';
 
 // Check permission status
 var status = await Permission.camera.status;
@@ -73,6 +74,31 @@ if (status.isGranted) {
   await openAppSettings();
 }
 ```
+
+### macOS-Specific Features
+
+#### Opening Specific Settings Pages
+
+On macOS, you can open specific System Preferences pages directly using the `PermissionHandlerMacOS.openAppSettings()` method.
+
+**Method 1: Using Permission Object (Recommended)**
+
+```dart
+import 'package:permission_handler/permission_handler.dart';
+import 'package:permission_handler_macos/permission_handler_macos.dart';
+
+// Open the app's notification settings (default)
+await PermissionHandlerMacOS.openAppSettings();
+
+// Open settings for a specific permission by passing the Permission object
+await PermissionHandlerMacOS.openAppSettings(permission: Permission.camera);
+await PermissionHandlerMacOS.openAppSettings(permission: Permission.microphone);
+await PermissionHandlerMacOS.openAppSettings(permission: Permission.photos);
+await PermissionHandlerMacOS.openAppSettings(permission: Permission.contacts);
+await PermissionHandlerMacOS.openAppSettings(permission: Permission.location);
+```
+
+**Note:** The `openAppSettings()` method in `PermissionHandlerMacOS` is macOS-specific and provides more flexibility than the standard `openAppSettings()` from the main `permission_handler` package. It uses a different method channel (`openAppSettingsPage`) to avoid conflicts.
 
 ### Integration with permission_handler
 
